@@ -1,0 +1,130 @@
+{
+  "orderSeq": 1045,
+  "orders": [
+    {
+      "orderId": "VH-1041",
+      "createdAt": "2026-11-12T10:15:00.000Z",
+      "customer": {
+        "fullName": "Ananya Deshmukh",
+        "email": "ananya.d@example.com",
+        "phone": "9820112233",
+        "address": "14 Lotus Courtyard, Koregaon Park",
+        "city": "Pune",
+        "state": "Maharashtra",
+        "postalCode": "411001"
+      },
+      "paymentMethod": "upi",
+      "paymentReference": "UPI-8839201",
+      "items": [
+        {
+          "productId": "vassu-herbal-shampoo",
+          "name": "Vassu's Herbal Shampoo",
+          "quantity": 2,
+          "unitPrice": 399
+        }
+      ],
+      "subtotal": 798,
+      "shipping": 0,
+      "total": 798,
+      "status": "Delivered"
+    },
+    {
+      "orderId": "VH-1042",
+      "createdAt": "2026-11-18T14:40:00.000Z",
+      "customer": {
+        "fullName": "Meera Krishnan",
+        "email": "meera.k@example.com",
+        "phone": "9845098450",
+        "address": "27 Banyan Lane, Indiranagar",
+        "city": "Bengaluru",
+        "state": "Karnataka",
+        "postalCode": "560038"
+      },
+      "paymentMethod": "card",
+      "paymentReference": "CARD-4421",
+      "items": [
+        {
+          "productId": "vassu-herbal-hair-oil",
+          "name": "Vassu's Herbal Hair Oil",
+          "quantity": 1,
+          "unitPrice": 349
+        },
+        {
+          "productId": "vassu-herbal-conditioner",
+          "name": "Vassu's Herbal Conditioner",
+          "quantity": 1,
+          "unitPrice": 499
+        }
+      ],
+      "subtotal": 848,
+      "shipping": 0,
+      "total": 848,
+      "status": "Delivered"
+    },
+    {
+      "orderId": "VH-1043",
+      "createdAt": "2026-11-24T09:05:00.000Z",
+      "customer": {
+        "fullName": "Roshni Sharma",
+        "email": "roshni.s@example.com",
+        "phone": "9910099100",
+        "address": "84 Gulmohar Enclave",
+        "city": "New Delhi",
+        "state": "Delhi",
+        "postalCode": "110049"
+      },
+      "paymentMethod": "cod",
+      "paymentReference": "COD-1043",
+      "items": [
+        {
+          "productId": "vassu-complete-ritual-set",
+          "name": "Vassu's Complete Ritual Trio",
+          "quantity": 1,
+          "unitPrice": 1149
+        }
+      ],
+      "subtotal": 1149,
+      "shipping": 0,
+      "total": 1149,
+      "status": "Delivered"
+    }
+  ],
+  "reviews": [
+    {
+      "id": "rev-1",
+      "orderId": "VH-1041",
+      "customerName": "Ananya Deshmukh",
+      "productId": "vassu-herbal-shampoo",
+      "productName": "Vassu's Herbal Shampoo",
+      "rating": 5,
+      "title": "Clean scalp without dryness",
+      "comment": "After two weeks of massaging Vasundhara’s Herbal Shampoo for 3 minutes as instructed, my scalp feels balanced and my hair stays soft and glossy for three days.",
+      "createdAt": "2026-11-16T08:30:00.000Z",
+      "verifiedBuyer": true
+    },
+    {
+      "id": "rev-2",
+      "orderId": "VH-1042",
+      "customerName": "Meera Krishnan",
+      "productId": "vassu-herbal-hair-oil",
+      "productName": "Vassu's Herbal Hair Oil",
+      "rating": 5,
+      "title": "Comb applicator makes oiling effortless",
+      "comment": "The comb cap reaches the scalp directly without wasting oil on the lengths. Overnight oiling followed by the herbal conditioner cut down my roughness noticeably.",
+      "createdAt": "2026-11-22T18:15:00.000Z",
+      "verifiedBuyer": true
+    },
+    {
+      "id": "rev-3",
+      "orderId": "VH-1043",
+      "customerName": "Roshni Sharma",
+      "productId": "vassu-complete-ritual-set",
+      "productName": "Vassu's Complete Ritual Trio",
+      "rating": 5,
+      "title": "Authentic herbal aroma and natural shine",
+      "comment": "You can genuinely feel the Shikakai, Amla, and Bhringraj richness. Zero harshness, gentle lather, and visibly smoother strands.",
+      "createdAt": "2026-11-28T11:50:00.000Z",
+      "verifiedBuyer": true
+    }
+  ]
+}

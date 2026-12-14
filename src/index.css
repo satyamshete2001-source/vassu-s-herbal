@@ -1,0 +1,129 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root,
+:root[data-theme="ivory-emerald"] {
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+
+  --vh-bg: #ffffff;
+  --vh-surface: #f2f7f3;
+  --vh-surface-elevated: #ffffff;
+  --vh-text: #0e3b24;
+  --vh-muted: #3d6b50;
+  --vh-border: rgba(201, 154, 59, 0.34);
+  --vh-accent: #145333;
+  --vh-accent-fg: #ffffff;
+  --vh-gold: #c99a3b;
+}
+
+:root[data-theme="emerald-gold"] {
+  --vh-bg: #082919;
+  --vh-surface: #0e3723;
+  --vh-surface-elevated: #12432b;
+  --vh-text: #ffffff;
+  --vh-muted: #d2e6d8;
+  --vh-border: rgba(212, 168, 67, 0.34);
+  --vh-accent: #d4a843;
+  --vh-accent-fg: #082919;
+  --vh-gold: #e2bd62;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-sans);
+  background-color: var(--vh-bg);
+  color: var(--vh-text);
+}
+
+body {
+  margin: 0;
+  background-color: var(--vh-bg);
+  color: var(--vh-text);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Shiko-inspired smooth 3D card perspective hover & botanical gold luminance */
+.vh-card-stage {
+  perspective: 1100px;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.vh-card-stage:hover {
+  transform: translateY(-3px);
+  border-color: var(--vh-gold);
+  box-shadow: 0 20px 42px -22px rgba(20, 83, 51, 0.28),
+    0 8px 20px -12px rgba(212, 168, 67, 0.25);
+}
+
+.vh-card-inner {
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.vh-card-stage:hover .vh-card-inner {
+  transform: translateY(-4px) rotateX(2deg) rotateY(-2deg);
+}
+
+/* Cinematic subtle 3D orbit motion for product showcase */
+@keyframes orbitShowcase {
+  0% {
+    transform: perspective(1000px) rotateY(-6deg) scale(1.02) translateY(0px);
+  }
+  50% {
+    transform: perspective(1000px) rotateY(6deg) scale(1.06) translateY(-6px);
+  }
+  100% {
+    transform: perspective(1000px) rotateY(-6deg) scale(1.02) translateY(0px);
+  }
+}
+
+.vh-3d-orbit-motion {
+  animation: orbitShowcase 7s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Continuous smooth horizontal slide track for autoplaying video reels */
+@keyframes horizontalVideoSlide {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.vh-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: horizontalVideoSlide 42s linear infinite;
+  will-change: transform;
+}
+
+.vh-marquee-viewport:hover .vh-marquee-track,
+.vh-marquee-viewport:focus-within .vh-marquee-track,
+.vh-marquee-track[data-paused="true"] {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vh-3d-orbit-motion {
+    animation: none;
+  }
+  .vh-marquee-track {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

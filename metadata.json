@@ -1,0 +1,8 @@
+{
+  "name": "Vassu's Herbal — Ayurvedic 3D Hair Care Atelier",
+  "description": "Cinematic 3D Ayurvedic hair care boutique showcasing Vassu's Herbal Shampoo, Hair Oil, Conditioner, and botanical rituals crafted with 12 natural herbs.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
