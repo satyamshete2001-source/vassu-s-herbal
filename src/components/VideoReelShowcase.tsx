@@ -13,31 +13,90 @@ export default function VideoReelShowcase({
   onInspectReel,
 }: VideoReelShowcaseProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const [slidePaused, setSlidePaused] = useState(false);
-  const [inView, setInView] = useState(true);
+  const [sectionNear, setSectionNear] = useState(false);
+  const [inView, setInView] = useState(false);
 
+  // Lazy-load reel video streams only when user scrolls close, and pause decoders offscreen
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
 
-    const observer = new IntersectionObserver(
+    const nearObserver = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setSectionNear(true);
+          nearObserver.disconnect();
+        }
+      },
+      { rootMargin: '320px 0px' }
+    );
+    nearObserver.observe(el);
+
+    const visObserver = new IntersectionObserver(
       (entries) => {
         const visible = Boolean(entries[0]?.isIntersecting);
         setInView(visible);
-        const videos = el.querySelectorAll('video');
-        videos.forEach((vid) => {
-          if (visible) {
+      },
+      { threshold: 0.05 }
+    );
+    visObserver.observe(el);
+
+    return () => {
+      nearObserver.disconnect();
+      visObserver.disconnect();
+    };
+  }, []);
+
+  // Only decode/play the subset of reel videos that are actually inside the viewport horizontally
+  useEffect(() => {
+    const videos = videoRefs.current.filter(Boolean) as HTMLVideoElement[];
+    if (videos.length === 0) return;
+
+    const syncVisibility = () => {
+      if (document.hidden || !inView) {
+        for (const vid of videos) {
+          if (!vid.paused) vid.pause();
+        }
+      }
+    };
+
+    if (!inView || !sectionNear) {
+      for (const vid of videos) {
+        if (!vid.paused) vid.pause();
+      }
+      return;
+    }
+
+    const cardObserver = new IntersectionObserver(
+      (entries) => {
+        if (document.hidden) return;
+        for (const entry of entries) {
+          const vid = entry.target as HTMLVideoElement;
+          if (entry.isIntersecting) {
+            if (vid.preload === 'none') {
+              vid.preload = 'auto';
+            }
             vid.play().catch(() => {});
-          } else {
+          } else if (!vid.paused) {
             vid.pause();
           }
-        });
+        }
       },
-      { threshold: 0.08 }
+      { rootMargin: '120px 140px', threshold: 0.01 }
     );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [reels.length]);
+
+    for (const vid of videos) {
+      cardObserver.observe(vid);
+    }
+
+    document.addEventListener('visibilitychange', syncVisibility);
+    return () => {
+      cardObserver.disconnect();
+      document.removeEventListener('visibilitychange', syncVisibility);
+    };
+  }, [inView, sectionNear, reels.length]);
 
   // Duplicate reel track seamlessly so CSS translate3d(-50%) loops infinitely without gap
   const loopReels = [...reels, ...reels];
@@ -46,7 +105,7 @@ export default function VideoReelShowcase({
     <section
       id="instagram-reels"
       ref={sectionRef}
-      className="py-20 border-t border-[var(--vh-border)] overflow-hidden"
+      className="vh-section-lazy py-20 border-t border-[var(--vh-border)] overflow-hidden"
     >
       <div className="max-w-7xl mx-auto px-6 mb-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div>
@@ -122,7 +181,7 @@ export default function VideoReelShowcase({
           {loopReels.map((reel, idx) => (
             <article
               key={`${reel.id}-${idx}`}
-              className="group relative w-[250px] sm:w-[275px] md:w-[295px] shrink-0 rounded-2xl border border-[var(--vh-border)] bg-[var(--vh-surface-elevated)] overflow-hidden transition-transform duration-300 hover:-translate-y-1.5 hover:border-[var(--vh-gold)]"
+              className="group relative w-[250px] sm:w-[275px] md:w-[295px] shrink-0 rounded-2xl border border-[var(--vh-border)] bg-[var(--vh-surface-elevated)] overflow-hidden transition-transform duration-300 ease-out hover:-translate-y-1.5 hover:border-[var(--vh-gold)] transform-gpu"
             >
               <button
                 type="button"
@@ -130,14 +189,18 @@ export default function VideoReelShowcase({
                 className="relative aspect-[4/5] w-full overflow-hidden bg-black block cursor-pointer text-left"
               >
                 <video
-                  src={reel.videoUrl}
+                  ref={(el) => {
+                    videoRefs.current[idx] = el;
+                  }}
+                  src={sectionNear ? reel.videoUrl : undefined}
                   poster={reel.posterUrl}
-                  autoPlay
                   muted
                   loop
                   playsInline
-                  preload="metadata"
-                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 transform-gpu"
+                  disablePictureInPicture
+                  disableRemotePlayback
+                  preload={sectionNear ? 'metadata' : 'none'}
+                  className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 transform-gpu"
                 />
 
                 {/* Measured scrim ensuring 4.5:1 contrast over live video */}

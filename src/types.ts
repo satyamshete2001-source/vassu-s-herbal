@@ -1,4 +1,4 @@
-export type ThemeId = 'ivory-emerald' | 'emerald-gold';
+export type ThemeId = 'emerald-gold';
 
 export interface ThemeConfig {
   id: ThemeId;

@@ -9,6 +9,26 @@ interface IntroCinemaProps {
   onPlaybackStable?: () => void;
 }
 
+interface NetworkInformationLike {
+  saveData?: boolean;
+  effectiveType?: string;
+}
+
+function chooseOptimalIntroSrc(): string {
+  if (typeof window === 'undefined') return MEDIA_ASSETS.introVideo;
+  const conn = (navigator as Navigator & { connection?: NetworkInformationLike })
+    .connection;
+  const isSlowNetwork =
+    Boolean(conn?.saveData) ||
+    conn?.effectiveType === '2g' ||
+    conn?.effectiveType === 'slow-2g' ||
+    conn?.effectiveType === '3g';
+  const isSmallScreen = window.innerWidth <= 768;
+  return isSmallScreen || isSlowNetwork
+    ? MEDIA_ASSETS.introVideoMobile
+    : MEDIA_ASSETS.introVideo;
+}
+
 export default function IntroCinema({
   visible,
   onComplete,
@@ -21,9 +41,12 @@ export default function IntroCinema({
   const onStableRef = useRef(onPlaybackStable);
   onStableRef.current = onPlaybackStable;
 
+  const [videoSrc] = useState<string>(() => chooseOptimalIntroSrc());
   const [muted, setMuted] = useState(true);
-  const [ready, setReady] = useState(false);
-  const [buffering, setBuffering] = useState(false);
+  const mutedRef = useRef(true);
+  mutedRef.current = muted;
+
+  const [videoPlaying, setVideoPlaying] = useState(false);
   const [needsManualTap, setNeedsManualTap] = useState(false);
 
   useEffect(() => {
@@ -36,16 +59,21 @@ export default function IntroCinema({
     let stableNotified = false;
     let rafId = 0;
 
-    setReady(vid.readyState >= 2);
-    setBuffering(false);
+    setVideoPlaying(false);
     setNeedsManualTap(false);
     vid.defaultMuted = true;
-    vid.muted = muted;
-    vid.currentTime = 0;
+    vid.muted = mutedRef.current;
 
     if (progressBarRef.current) {
       progressBarRef.current.style.transform = 'scaleX(0)';
     }
+
+    const notifyStable = () => {
+      if (!stableNotified && !cancelled) {
+        stableNotified = true;
+        onStableRef.current?.();
+      }
+    };
 
     const syncProgress = () => {
       if (cancelled) return;
@@ -58,38 +86,19 @@ export default function IntroCinema({
       }
     };
 
-    const handleCanPlay = () => {
-      if (cancelled) return;
-      setReady(true);
-      setBuffering(false);
-    };
-
-    const handleCanPlayThrough = () => {
-      if (cancelled) return;
-      setReady(true);
-      setBuffering(false);
-      if (!stableNotified) {
-        stableNotified = true;
-        onStableRef.current?.();
-      }
-    };
-
     const handlePlaying = () => {
       if (cancelled) return;
-      setReady(true);
-      setBuffering(false);
+      setVideoPlaying(true);
       setNeedsManualTap(false);
       cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(syncProgress);
-      if (!stableNotified) {
-        stableNotified = true;
-        onStableRef.current?.();
-      }
+      notifyStable();
     };
 
-    const handleWaiting = () => {
-      if (!cancelled) {
-        setBuffering(true);
+    const handleLoadedData = () => {
+      if (cancelled) return;
+      if (vid.readyState >= 2) {
+        notifyStable();
       }
     };
 
@@ -102,36 +111,50 @@ export default function IntroCinema({
       onCompleteRef.current();
     };
 
-    vid.addEventListener('canplay', handleCanPlay);
-    vid.addEventListener('canplaythrough', handleCanPlayThrough);
+    const handleError = () => {
+      notifyStable();
+    };
+
     vid.addEventListener('playing', handlePlaying);
-    vid.addEventListener('waiting', handleWaiting);
+    vid.addEventListener('loadeddata', handleLoadedData);
     vid.addEventListener('ended', handleEnded);
+    vid.addEventListener('error', handleError);
+
+    try {
+      vid.currentTime = 0;
+    } catch {
+      // Ignore if metadata not loaded yet
+    }
 
     const playPromise = vid.play();
     if (playPromise && typeof playPromise.catch === 'function') {
       playPromise.catch(() => {
         if (!cancelled) {
-          setReady(true);
           setNeedsManualTap(true);
+          notifyStable();
         }
       });
     }
 
+    // Ensure storefront chunk warms within 1.5s even on slow autoplay policies
+    const warmTimer = window.setTimeout(notifyStable, 1500);
+
     return () => {
       cancelled = true;
       cancelAnimationFrame(rafId);
-      vid.removeEventListener('canplay', handleCanPlay);
-      vid.removeEventListener('canplaythrough', handleCanPlayThrough);
+      window.clearTimeout(warmTimer);
       vid.removeEventListener('playing', handlePlaying);
-      vid.removeEventListener('waiting', handleWaiting);
+      vid.removeEventListener('loadeddata', handleLoadedData);
       vid.removeEventListener('ended', handleEnded);
+      vid.removeEventListener('error', handleError);
+      vid.pause();
     };
-  }, [visible]);
+  }, [visible, videoSrc]);
 
   const toggleMute = () => {
     const vid = videoRef.current;
     const nextMuted = !muted;
+    mutedRef.current = nextMuted;
     if (vid) {
       vid.muted = nextMuted;
     }
@@ -151,18 +174,34 @@ export default function IntroCinema({
           key="intro-cinema"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-          className="fixed inset-0 z-50 bg-[#082919] text-white flex flex-col justify-between overflow-hidden"
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="fixed inset-0 z-50 bg-[#082919] text-white flex flex-col justify-between overflow-hidden will-change-[opacity]"
+          style={{ contain: 'layout paint' }}
         >
+          {/* Instant 0ms high-priority poster layer prevents black flash */}
+          <img
+            src={MEDIA_ASSETS.introPoster}
+            alt=""
+            aria-hidden="true"
+            decoding="sync"
+            fetchPriority="high"
+            className="absolute inset-0 w-full h-full object-cover transform-gpu"
+          />
+
+          {/* Smooth GPU-composited adaptive H.264 Main faststart intro film */}
           <video
             ref={videoRef}
-            src={MEDIA_ASSETS.introVideo}
+            src={videoSrc}
             poster={MEDIA_ASSETS.introPoster}
             preload="auto"
             muted={muted}
             playsInline
             autoPlay
-            className="absolute inset-0 w-full h-full object-cover transform-gpu"
+            disablePictureInPicture
+            disableRemotePlayback
+            className={`absolute inset-0 w-full h-full object-cover transform-gpu transition-opacity duration-500 ease-out will-change-[opacity] ${
+              videoPlaying ? 'opacity-100' : 'opacity-0'
+            }`}
           />
 
           {/* Measured contrast scrim */}
@@ -174,6 +213,7 @@ export default function IntroCinema({
               <img
                 src={MEDIA_ASSETS.logo}
                 alt="Vassu's Herbal official emblem"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="w-12 h-12 rounded-full bg-white p-0.5 object-contain border border-[#d4a853] shrink-0"
               />
@@ -228,11 +268,9 @@ export default function IntroCinema({
           {/* Bottom Story Caption & GPU-composited Progress Bar */}
           <div className="relative z-10 px-6 md:px-12 pb-8 max-w-3xl">
             <p className="text-xs uppercase tracking-[0.22em] text-[#d4a853] mb-2">
-              {buffering
-                ? 'Streaming Cinematic Reveal...'
-                : ready
-                  ? '12 Sacred Botanicals · 3D Glass Vitrine Reveal'
-                  : 'Preparing Intro Film...'}
+              {videoPlaying
+                ? '12 Sacred Botanicals · Ayurvedic Luxury Sanctuary'
+                : 'Starting Cinematic Reveal...'}
             </p>
             <h2 className="font-display text-3xl md:text-5xl font-semibold leading-tight text-white text-balance">
               From our apothecary doors straight to the display case.

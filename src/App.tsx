@@ -9,7 +9,7 @@ const StorefrontShell = lazy(loadStorefront);
 export default function App() {
   const [showIntro, setShowIntro] = useState(true);
   const [galleryMounted, setGalleryMounted] = useState(false);
-  const [themeId, setThemeId] = useState<ThemeId>('ivory-emerald');
+  const [themeId, setThemeId] = useState<ThemeId>('emerald-gold');
 
   // Sync theme attribute and Tailwind .dark class on <html>
   useEffect(() => {
@@ -34,8 +34,18 @@ export default function App() {
       <IntroCinema
         visible={showIntro}
         onPlaybackStable={() => {
-          // Warm JS module chunk quietly only after video playback is buffered and smooth
-          loadStorefront();
+          // Warm JS module chunk quietly on idle once video playback is stable
+          const warm = () => {
+            void loadStorefront();
+          };
+          const idleWin = globalThis as typeof globalThis & {
+            requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+          };
+          if (typeof idleWin.requestIdleCallback === 'function') {
+            idleWin.requestIdleCallback(warm, { timeout: 1200 });
+          } else {
+            globalThis.setTimeout(warm, 200);
+          }
         }}
         onComplete={handleIntroComplete}
       />

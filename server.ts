@@ -859,9 +859,15 @@ async function startServer() {
     }
   });
 
-  // Cache headers for heavy static media (improves intro video & image streaming smoothness)
+  // Cache headers for static media (immutable caching on /assets/aistudio/opt speeds up repeat loads)
+  app.use('/assets/aistudio/opt', (_req, res, next) => {
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    res.setHeader('Accept-Ranges', 'bytes');
+    next();
+  });
   app.use('/assets', (_req, res, next) => {
     res.setHeader('Cache-Control', 'public, max-age=604800');
+    res.setHeader('Accept-Ranges', 'bytes');
     next();
   });
 

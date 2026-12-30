@@ -2,22 +2,10 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root,
-:root[data-theme="ivory-emerald"] {
+:root[data-theme="emerald-gold"] {
   --font-display: "Cormorant Garamond", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
 
-  --vh-bg: #ffffff;
-  --vh-surface: #f2f7f3;
-  --vh-surface-elevated: #ffffff;
-  --vh-text: #0e3b24;
-  --vh-muted: #3d6b50;
-  --vh-border: rgba(201, 154, 59, 0.34);
-  --vh-accent: #145333;
-  --vh-accent-fg: #ffffff;
-  --vh-gold: #c99a3b;
-}
-
-:root[data-theme="emerald-gold"] {
   --vh-bg: #082919;
   --vh-surface: #0e3723;
   --vh-surface-elevated: #12432b;
@@ -55,42 +43,50 @@ body {
 /* Shiko-inspired smooth 3D card perspective hover & botanical gold luminance */
 .vh-card-stage {
   perspective: 1100px;
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.35s ease, box-shadow 0.35s ease;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease;
+  backface-visibility: hidden;
+  transform: translateZ(0);
 }
 
 .vh-card-stage:hover {
-  transform: translateY(-3px);
+  transform: translate3d(0, -3px, 0);
   border-color: var(--vh-gold);
-  box-shadow: 0 20px 42px -22px rgba(20, 83, 51, 0.28),
-    0 8px 20px -12px rgba(212, 168, 67, 0.25);
 }
 
 .vh-card-inner {
   transform-style: preserve-3d;
-  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  backface-visibility: hidden;
+  transform: translateZ(0);
 }
 
 .vh-card-stage:hover .vh-card-inner {
-  transform: translateY(-4px) rotateX(2deg) rotateY(-2deg);
+  transform: translate3d(0, -3px, 0) rotateX(1.5deg) rotateY(-1.5deg);
+}
+
+.vh-section-lazy {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 640px;
 }
 
 /* Cinematic subtle 3D orbit motion for product showcase */
 @keyframes orbitShowcase {
   0% {
-    transform: perspective(1000px) rotateY(-6deg) scale(1.02) translateY(0px);
+    transform: perspective(1000px) rotateY(-5deg) scale(1.02) translate3d(0, 0, 0);
   }
   50% {
-    transform: perspective(1000px) rotateY(6deg) scale(1.06) translateY(-6px);
+    transform: perspective(1000px) rotateY(5deg) scale(1.05) translate3d(0, -5px, 0);
   }
   100% {
-    transform: perspective(1000px) rotateY(-6deg) scale(1.02) translateY(0px);
+    transform: perspective(1000px) rotateY(-5deg) scale(1.02) translate3d(0, 0, 0);
   }
 }
 
 .vh-3d-orbit-motion {
   animation: orbitShowcase 7s ease-in-out infinite;
   will-change: transform;
+  backface-visibility: hidden;
 }
 
 /* Continuous smooth horizontal slide track for autoplaying video reels */
@@ -106,8 +102,9 @@ body {
 .vh-marquee-track {
   display: flex;
   width: max-content;
-  animation: horizontalVideoSlide 42s linear infinite;
+  animation: horizontalVideoSlide 44s linear infinite;
   will-change: transform;
+  backface-visibility: hidden;
 }
 
 .vh-marquee-viewport:hover .vh-marquee-track,

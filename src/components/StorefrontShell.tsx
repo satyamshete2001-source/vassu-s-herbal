@@ -232,17 +232,17 @@ export default function StorefrontShell({
 
   return (
     <div className="relative min-h-screen bg-[var(--vh-bg)] text-[var(--vh-text)] transition-colors duration-300">
-      {/* Subtle White, Botanical Green & Champagne Gold Ambient Glow */}
+      {/* Subtle Botanical Green & Champagne Gold Ambient Glow (zero GPU blur cost) */}
       {!introActive && (
         <div
           aria-hidden="true"
           className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
         >
           <div
-            className="absolute -top-40 left-1/2 -translate-x-1/2 w-[1100px] h-[540px] rounded-full opacity-25 blur-3xl"
+            className="absolute -top-40 left-1/2 -translate-x-1/2 w-[1100px] h-[540px] rounded-full opacity-40"
             style={{
               background:
-                'radial-gradient(circle, rgba(212,168,67,0.32) 0%, rgba(20,83,51,0.16) 52%, transparent 75%)',
+                'radial-gradient(ellipse at center, rgba(212,168,67,0.22) 0%, rgba(20,83,51,0.12) 45%, transparent 72%)',
             }}
           />
         </div>
@@ -429,10 +429,10 @@ export default function StorefrontShell({
                 return (
                   <motion.article
                     key={product.id}
-                    initial={{ opacity: 0, y: 18 }}
+                    initial={{ opacity: 0, y: 14 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.15 }}
-                    transition={{ duration: 0.45, delay: index * 0.06 }}
+                    viewport={{ once: true, amount: 'some' }}
+                    transition={{ duration: 0.35, delay: Math.min(index * 0.04, 0.2), ease: [0.22, 1, 0.36, 1] }}
                     className="vh-card-stage group rounded-2xl border border-[var(--vh-border)] bg-[var(--vh-surface-elevated)] overflow-hidden flex flex-col"
                   >
                     <div
@@ -537,7 +537,7 @@ export default function StorefrontShell({
         <VideoReelShowcase reels={reels} onInspectReel={handleInspectReel} />
 
         {/* 12 Natural Herbal Ingredients & Apothecary Table */}
-        <section id="ingredients" className="py-20 border-t border-[var(--vh-border)]">
+        <section id="ingredients" className="vh-section-lazy py-20 border-t border-[var(--vh-border)]">
           <div className="max-w-7xl mx-auto px-6">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch mb-12">
               <div className="lg:col-span-6 rounded-2xl overflow-hidden border border-[var(--vh-border)] bg-[var(--vh-surface)] min-h-[420px]">
@@ -597,7 +597,7 @@ export default function StorefrontShell({
         </section>
 
         {/* Systematic Benefits & How-To-Use Ritual Showcase */}
-        <section id="ritual" className="py-20 border-t border-[var(--vh-border)]">
+        <section id="ritual" className="vh-section-lazy py-20 border-t border-[var(--vh-border)]">
           <div className="max-w-7xl mx-auto px-6 space-y-20">
             {/* Benefits Row */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
